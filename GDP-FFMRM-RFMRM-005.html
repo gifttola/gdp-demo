@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GDP | FFMRM to RFMRM</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#071522;color:#f5f9fd;font:16px system-ui, sans-serif}main{width:min(1160px,96vw,153vh);margin:2vh auto}header,nav,.switch{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header{justify-content:space-between}h1{font-size:clamp(23px,2.5vw,35px);margin:0;letter-spacing:-1px}#model{color:#74ebd1}#long{color:#b0c8db;margin-top:4px;font-size:15px}button,select{font:600 14px system-ui;border:1px solid #345064;background:#12293a;color:#e6f2ff;border-radius:9px;padding:9px 15px;cursor:pointer}button:hover,select:hover{border-color:#79ead5}button.active,#play{background:#78ebd2;color:#06232c}#play{min-width:92px}svg{width:100%;display:block;background:radial-gradient(ellipse,#103343 0%,#071522 67%);margin:5px 0}svg text{fill:#f5f9fd}svg .sub{fill:#b5cede;font-size:17px}.card{cursor:pointer;outline:none}.card:hover .box,.card:focus .box{stroke:white!important}.box{fill:#10283a}#caption{border-left:4px solid var(--accent);padding:15px 22px;background:#102637;border-radius:0 13px 13px 0;min-height:126px}h2{margin:0 0 5px;color:var(--accent);font-size:clamp(19px,1.85vw,24px)}p{margin:0;line-height:1.45;color:#dceaf5;font-size:clamp(16px,1.4vw,19px)}nav{margin:16px 0}input{flex:1;min-width:75px;accent-color:#74ebd1;cursor:pointer}output{font-variant-numeric:tabular-nums;font-size:14px}footer{color:#adc5d7;font-size:13px;line-height:1.5}.key{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px}#fallback{display:none} @media(max-width:740px){main{width:96vw}button,select{padding:8px 10px;font-size:13px}input{order:-1;flex-basis:100%}nav{gap:6px}#caption{padding:12px}#fallback{display:block;margin-top:10px}#fallback button{margin:3px}header{justify-content:center;text-align:center}}
+</style>
+<main>
+<header><div><h1><span id="model">FFMRM</span> · Modeling GDP</h1><div id="long"></div></div>
+<div class="switch"><span style="color:#acc9db">Illustrative p-values</span><button id="full">FFMRM</button><button id="fade">Transition</button><button id="reduced">RFMRM</button></div></header>
+<svg viewBox="0 0 1200 458" aria-label="GDP predictors before and after screening at the 5% level">
+<defs><pattern id="dots" width="23" height="23" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r=".95" fill="#234052"/></pattern></defs>
+<rect width="1200" height="458" fill="url(#dots)"/><g id="edges"></g>
+<g text-anchor="middle" transform="translate(600,219)">
+<circle r="141" fill="#092431" stroke="#296071" stroke-width="1.5"/>
+<circle r="130" fill="#103747" stroke="#75ead4" stroke-width="2.6"/>
+<text y="-65" style="fill:#86edd9;font-size:14px;letter-spacing:1.3px">DEPENDENT VARIABLE</text>
+<text y="10" font-size="72" font-weight="750">GDP</text>
+<text y="42" font-size="18">Gross domestic product</text>
+<path d="M-79 61H79" stroke="#43727c"/>
+<text y="91" id="count" font-size="19" style="fill:#84f1da"></text></g>
+<g id="cards"></g>
+<g font-size="16" text-anchor="middle"><text x="600" y="29" style="fill:#a3c4da;letter-spacing:2px">INDEPENDENT VARIABLES</text>
+<text x="600" y="401" style="fill:#c9deec">Significance level α = 0.05</text><text x="600" y="432" font-size="23" font-weight="650">Retain p &lt; 0.05</text></g>
+</svg>
+<section id="caption"><h2 id="heading"></h2><p id="explain"></p></section>
+<nav><button id="play">Pause</button><button id="prev" aria-label="Previous chapter">◀</button><button id="next" aria-label="Next chapter">▶</button><input id="seek" aria-label="Animation timeline" type="range" min="0" max="80" step=".01" value="0"><output id="clock"></output><select id="speed" aria-label="Playback speed"><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option><option value="2">2×</option></select><button id="screen">Full screen</button></nav>
+<footer><span class="key" style="background:#74ebd1"></span>Retained &nbsp; <span class="key" style="background:#ffac83"></span>Not significant at 5% &nbsp; · &nbsp; The white tick marks 0.05 on a scale from 0 to <span id="maxp"></span>. Select any predictor to review its role.<br>Each p-value tests whether the corresponding full-model coefficient is zero. A p-value does not measure economic importance. Refit the reduced model to assess its coefficients.</footer>
+<div id="fallback"></div></main>
+<script>
+const $=id=>document.getElementById(id),teal='#74ebd1',peach='#ffac83',cut=.05
+const rows=[
+['X₁','Development index','Population and life expectancy',.013,0,0,'Population growth can expand the workforce. Longer, healthier lives can help people build skills and remain productive. Both can support a higher level of output.'],
+['X₂','Exports','Goods and services · % of GDP',.031,1,0,'Foreign buyers create demand for domestic production. When a firm exports a machine, the value produced at home contributes to GDP. Imported inputs are deducted through imports.'],
+['X₃','Crude death rate','Deaths per 1,000 people',.025,0,1,'Premature deaths can reduce the workforce and disrupt production. The crude rate also reflects the age of the population, so a higher rate alone does not imply lower GDP.'],
+['X₄','Domestic demand index','Consumption and investment',.065,0,2,'Household purchases support current production. Investment in buildings and equipment can expand future output. The index combines consumption and investment.'],
+['X₅','Government consumption','General government final consumption',.036,1,1,'Public services such as education and administration contribute to measured GDP. Their share of GDP can also rise when total output falls, even if spending stays constant.'],
+['X₆','Inflation','Annual change in the GDP deflator',.080,1,2,'Higher prices can raise nominal GDP even if the volume of production stays the same. Inflation helps distinguish price changes from real growth.']]
+const maxp=.10
+$('maxp').textContent='0.10'
+const retained=rows.filter(r=>r[3]<cut),times=[0,8,16,24,32,40,48,56,62,70],duration=80
+let playing=true,t=0,last=performance.now(),chapter=-1
+const ease=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)}
+function attr(el,key,v){el.setAttribute(key,String(v))}
+rows.forEach(([id,name,unit,p,side,row],i)=>{
+let color=p<cut?teal:peach
+$('edges').insertAdjacentHTML('beforeend',`<g id="edge${i}"><path id="line${i}" fill="none" stroke="${color}" stroke-width="2.4" opacity=".53"/><path id="flow${i}" stroke="${color}" stroke-width="5" stroke-linecap="round" stroke-dasharray="2 23" fill="none"/><path id="tip${i}" d="M-12 -7L1 0L-12 7Z" fill="${color}"/></g>`)
+$('cards').insertAdjacentHTML('beforeend',`<g class="card" tabindex="0" role="button" aria-label="${id} ${name} ${p.toFixed(3)}" id="c${i}">
+<rect class="box" id="box${i}" x="0" y="0" width="386" height="125" rx="17" stroke="#335266" stroke-width="2"/>
+<text x="19" y="36" style="fill:${color};font-weight:700;font-size:24px">${id}</text>
+<text x="65" y="36" font-size="21" font-weight="650">${name}</text>
+<text x="19" y="65" class="sub">${unit}</text>
+<rect x="19" y="91" width="270" height="10" rx="5" fill="#355064"/>
+<rect x="19" y="91" width="${270*p/maxp}" height="10" rx="5" fill="${color}"/>
+<path d="M${19+270*cut/maxp} 85v22" stroke="#fff" stroke-width="2"/>
+<text x="366" y="104" text-anchor="end" style="fill:${color};font-weight:700;font-size:22px">${p.toFixed(3)}</text></g>`)
+let node=$('c'+i);node.onclick=()=>jump(times[i+1]);node.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();node.onclick()}}
+$('fallback').insertAdjacentHTML('beforeend',`<button id="mobile${i}">${id} · ${p.toFixed(3)}</button>`)
+$('mobile'+i).onclick=node.onclick
+})
+function captions(k){
+let r=rows[k-1],isReduced=k===9,transition=k===7||k===8
+$('model').textContent=isReduced?'RFMRM':transition?'FFMRM → RFMRM':'FFMRM'
+$('long').textContent=(isReduced?'Reduced':transition?'Full to reduced':'Full')+' fractional multiple regression model'
+;['full','fade','reduced'].forEach((id,i)=>$(id).classList.toggle('active',i===(isReduced?2:transition?1:0)))
+let [title,body]=r?[r[0]+' · '+r[1]+'  —  p = '+r[3].toFixed(3)+(r[3]<cut?' < 0.05':' ≥ 0.05'),r[6]]:
+k===0?['FFMRM begins with all six predictors','GDP measures the value of final goods and services produced within a country over a period. '+'This example uses illustrative p-values to demonstrate the transition from six predictors to four.']:
+k===7?['Apply the 5% significance rule','Retain predictors with p < 0.05. '+'The highlighted predictors have p ≥ 0.05 and will fade out.']:
+k===8?['Removing X₄ and X₆','These predictors do not meet the significance criterion in the full model. That does not establish that their economic effects are zero.']:
+
+['RFMRM retains '+retained.length+' predictors',retained.map(r=>r[1]+' (p = '+r[3].toFixed(3)+')').join(' · ')+'. These are illustrative full-model p-values.']
+$('heading').textContent=title;$('explain').textContent=body
+$('caption').style.setProperty('--accent',transition||r&&r[3]>=cut?peach:teal)
+}
+function render(){
+let k=times.filter(s=>s<=t).length-1
+if(k!==chapter){chapter=k;captions(k)}
+let fade=ease((t-62)/4.5),move=ease((t-66.5)/3.5)
+$('count').textContent=fade===1?retained.length+' predictors':fade>0?'6 → '+retained.length+' predictors':'6 predictors'
+rows.forEach(([id,name,unit,p,side,row],i)=>{
+let keep=p<cut,focus=k===i+1||((k===7||k===8)&&!keep),alpha=(keep?1:1-fade)*(focus||k===0||k===9||k===8?1:.54)
+let y=73+row*146+(keep?move*(row===0?47:99):0),x=side?804:10
+let node=$('c'+i),e=$('edge'+i),dir=side?-1:1
+attr(node,'transform',`translate(${x} ${y-62.5})`);attr(node,'opacity',alpha);attr(e,'opacity',alpha)
+node.style.visibility=alpha===0?'hidden':'visible';$('mobile'+i).hidden=alpha===0
+attr($('box'+i),'stroke',focus||k===9?(keep?teal:peach):'#365366');attr($('box'+i),'stroke-width',focus?3:2)
+let dy=(y-219)*.58,endX=600-dir*Math.sqrt(145*145-dy*dy),endY=219+dy,start=side?804:396
+let d=`M${start} ${y} C${start+dir*44} ${y} ${endX-dir*39} ${endY} ${endX} ${endY}`
+attr($('line'+i),'d',d);attr($('flow'+i),'d',d);attr($('flow'+i),'stroke-dashoffset',-t*49)
+attr($('flow'+i),'opacity',focus||k===0||k>=8?1:.2)
+attr($('tip'+i),'transform',`translate(${endX} ${endY}) scale(${dir} 1)`)
+})
+$('seek').value=t;$('clock').textContent=Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0')+' / 1:20'
+}
+function run(b){playing=b;last=performance.now();$('play').textContent=b?'Pause':t>=duration?'Replay':'Play'}
+function jump(v,b=false){t=Math.max(0,Math.min(duration,v));run(b);render()}
+$('play').onclick=()=>t>=duration?jump(0,true):run(!playing)
+$('prev').onclick=()=>jump(times[Math.max(0,chapter-1)])
+$('next').onclick=()=>jump(times[chapter+1]??duration)
+$('full').onclick=()=>jump(0,true);$('fade').onclick=()=>jump(56,true);$('reduced').onclick=()=>jump(70,true)
+$('seek').oninput=e=>jump(+e.target.value)
+$('screen').hidden=!document.fullscreenEnabled
+$('screen').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()
+document.onfullscreenchange=()=>$('screen').textContent=document.fullscreenElement?'Exit full screen':'Full screen'
+function frame(now){if(playing){t=Math.min(duration,t+Math.max(0,Math.min(.15,(now-last)/1000))*Number($('speed').value));render();if(t>=duration)run(false)}last=now;requestAnimationFrame(frame)}
+render();requestAnimationFrame(frame)
+</script></html>
+
+
+
