@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fractional-order GDP regression | Godgift Ndiwari</title>
+<meta name="description" content="Explore how fractional regression models use past economic conditions to model US GDP per capita. Compare the six- and four-predictor models.">
+<style>
+*{box-sizing:border-box}
+:root{--ink:#091e2a;--green:#8af2cf;--teal:#096c61}
+body{margin:0;background:#f8f8f3;color:var(--ink);font:16px/1.6 Arial,sans-serif}
+.wrap{width:min(1160px,89%);margin:auto}
+header,.hero{background:var(--ink);color:white}
+nav,.brand,.actions,footer,.legend{display:flex;align-items:center}
+nav,footer{justify-content:space-between}
+nav{height:84px;border-bottom:1px solid #ffffff25}
+.brand{gap:12px;font-size:18px;font-weight:bold;letter-spacing:-.5px}
+a{color:inherit;text-decoration:none}
+nav div{display:flex;gap:32px;font-size:14px;color:#d2e0e5}
+nav a:hover,.secondary:hover{color:var(--green)}
+.intro{display:grid;grid-template-columns:1.06fr 1fr;align-items:center;padding:86px 0 94px;gap:3%}
+.tag,.label{font: bold 12px/1.6 'Courier New',monospace;letter-spacing:1.6px;text-transform:uppercase;color:var(--teal)}
+.tag{color:var(--green);display:flex;align-items:center;gap:13px}
+.tag:before{content:'';width:32px;height:2px;background:currentColor}
+h1,h2,h3{font:normal 48px/1.05 Georgia,serif;letter-spacing:-.045em;margin:0}
+h1{font-size:clamp(48px,5.9vw,82px);margin:23px 0;color:#fffef6}
+h1 em{color:var(--green);font-weight:normal}
+p{margin:12px 0;color:#435764}
+.intro p{font-size:18px;max-width:485px;color:#c0cfd7}
+.actions{gap:26px;margin-top:34px;flex-wrap:wrap}
+.launch{display:inline-flex;align-items:center;gap:12px;background:var(--green);color:var(--ink);padding:15px 23px;font-weight:bold;border-radius:7px;transition:.2s}
+.launch:hover{background:#bcffe9;transform:translateY(-2px)}
+.secondary{font-size:15px;border-bottom:1px solid #77939f}
+figure{margin:0;min-width:0}
+figure svg{display:block;width:100%;overflow:visible}
+figcaption{display:flex;align-items:center;gap:14px;font:13px monospace;color:#d4e3e9;margin:6px auto 0;width:88%}
+input{accent-color:var(--green);flex:1;min-width:40px;cursor:pointer}
+output{color:var(--green)}
+section{padding:68px 0;border-bottom:1px solid #c9d5d3}
+.overview{display:grid;grid-template-columns:40% 1fr;gap:6%}
+h2{margin:14px 0 20px}
+.overview p{font-size:17px}
+ol{padding:0;list-style:none;counter-reset:item;margin:0}
+li{display:flex;gap:24px;align-items:baseline;padding:17px 0;font-size:17px}
+li+li{border-top:1px solid #c9d5d3}
+li:before{counter-increment:item;content:'0' counter(item);color:var(--teal);font:15px monospace}
+.models,.grid{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:32px}
+article{border-top:3px solid var(--teal);padding:26px;background:#e8f1ec}
+h3{font-size:34px;margin:6px 0 13px}
+.grid{grid-template-columns:repeat(3,1fr);gap:12px 32px}
+.cell{padding:20px 0;border-top:1px solid #c9d5d3}
+.cell b{font-size:18px;display:block;margin-top:9px}
+.cell p{margin:4px 0}
+.cell span{font:14px monospace;color:var(--teal)}
+.cell.full span{color:#90441e}
+footer{padding:30px 0;font-size:14px}
+footer a{color:var(--teal);text-decoration:underline}
+@media(max-width:900px){.intro,.overview{grid-template-columns:1fr;gap:24px}.intro{padding:60px 0}.intro p{max-width:600px}figure{width:min(540px,100%);margin:auto}.grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:620px){nav{height:68px}nav div{gap:15px;font-size:13px}nav div a:first-child,nav div a:last-child{display:none}.brand{font-size:16px;gap:7px}.intro{padding:44px 0}.intro p,.overview p,li{font-size:16px}.models,.grid{grid-template-columns:1fr}h1{font-size:11vw}h2{font-size:38px}.actions{gap:18px}.launch{padding:13px 16px;font-size:15px}.secondary{font-size:14px}section{padding:44px 0}.tag{font-size:11px}figcaption{width:100%;font-size:12px}}
+</style>
+</head>
+<body>
+<header><nav class="wrap" aria-label="Main">
+<a class="brand" href="./"><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true" fill="none" stroke="#8af2cf" stroke-width="2.3"><path d="M2 25 Q14 25 17 13 T32 1 M2 30 Q18 30 22 18 T32 8 M2 20 Q9 20 12 10 T22 1"/></svg>Godgift Ndiwari</a>
+<div><a href="#research">Research</a><a href="#models">Models</a><a href="#predictors">Predictors</a><a href="https://github.com/gifttola/gdp-demo">GitHub</a></div>
+</nav></header>
+<main>
+<div class="hero"><div class="wrap intro">
+<div>
+<div class="tag">United States &nbsp; / &nbsp; 1970–2024</div>
+<h1>Fractional-order<br><em>GDP regression</em></h1>
+<p>How much do past economic conditions matter for today’s GDP per capita? Explore how two fractional regression models account for economic memory.</p>
+<div class="actions"><a class="launch" href="./GDP-FFMRM-RFMRM-005.html"><svg aria-hidden="true" width="15" height="16" viewBox="0 0 15 16"><path fill="currentColor" d="M1 0L15 8 1 16Z"/></svg>Launch animation</a><a class="secondary" href="#models">Compare models ↓</a></div>
+</div>
+<figure>
+<svg viewBox="0 0 550 385" role="img" aria-label="Illustration of memory weights across lags and fractional integral orders. The highlighted curve follows the selected order.">
+<defs><radialGradient id="glow"><stop stop-color="#1b877c" stop-opacity=".29"/><stop offset="1" stop-color="#1b877c" stop-opacity="0"/></radialGradient></defs>
+<ellipse cx="282" cy="189" rx="275" ry="190" fill="url(#glow)"/>
+<g id="mesh" fill="none" stroke-linejoin="round"></g>
+<g fill="#b4cdd6" font-family="monospace" font-size="14"><text x="25" y="54">Weight</text><text x="230" y="374" transform="rotate(10 230 374)">Lag →</text><text x="460" y="333" transform="rotate(-33 460 333)">Order →</text></g>
+</svg>
+<figcaption><label for="alpha">Integral order</label><input type="range" id="alpha" min="0.1" max="0.9" step=".01" value=".55" aria-describedby="memory"><output for="alpha" id="order">0.55</output></figcaption>
+</figure>
+</div></div>
+<div class="wrap">
+<section class="overview" id="research">
+<div><div class="label">Research objectives</div><h2>Modeling economic memory</h2><p id="memory">Move the slider to see how the weight of an earlier observation changes with its age. A higher integral order gives older observations more weight relative to recent ones.</p></div>
+<ol><li>Model the natural logarithm of US GDP per capita in current dollars using annual World Bank data.</li>
+<li>Compare integer and fractional models fitted to 1970–2012 data, then evaluate one-year-ahead forecasts for 2013–2024.</li>
+<li>Test whether four predictors can forecast GDP per capita as accurately as all six.</li></ol>
+</section>
+<section id="models"><div class="label">Model comparison</div><h2>From six predictors to four</h2>
+<p>Both models use fractional integration for development and exports and fractional differentiation for government consumption.</p>
+<div class="models">
+<article><div class="label">FFMRM &nbsp; / &nbsp; 6 predictors</div><h3>Full fractional multiple regression model</h3><p>The full model combines these three transformed predictors with the crude death rate, domestic demand index and inflation.</p></article>
+<article><div class="label">RFMRM &nbsp; / &nbsp; 4 predictors</div><h3>Reduced fractional multiple regression model</h3><p>The reduced model retains the three transformed predictors and the crude death rate. It excludes domestic demand and inflation.</p></article>
+</div>
+<p>The animation uses illustrative p-values to demonstrate the transition. They are not estimates from the study.</p>
+</section>
+<section id="predictors"><div class="label">World Development Indicators</div><h2>Economic and demographic predictors</h2>
+<div class="grid">
+<div class="cell"><span>X₁ · Both models</span><b>Development index</b><p>Combines population and life expectancy.</p></div>
+<div class="cell"><span>X₂ · Both models</span><b>Exports of goods and services</b><p>Exports as a percentage of GDP.</p></div>
+<div class="cell"><span>X₃ · Both models</span><b>Crude death rate</b><p>Annual deaths per 1,000 people.</p></div>
+<div class="cell full"><span>X₄ · Full model only</span><b>Domestic demand index</b><p>Combines private final consumption expenditure and gross fixed capital formation.</p></div>
+<div class="cell"><span>X₅ · Both models</span><b>Government consumption</b><p>General government final consumption expenditure as a percentage of GDP.</p></div>
+<div class="cell full"><span>X₆ · Full model only</span><b>Inflation</b><p>Annual percentage change in the GDP deflator.</p></div>
+</div></section>
+</div></main>
+<footer class="wrap"><a href="https://databank.worldbank.org/source/world-development-indicators">World Bank data</a><a href="https://github.com/gifttola/gdp-demo">GitHub repository</a></footer>
+<script>
+// Riemann–Liouville kernel relative to its value at lag 1.
+const slider=document.querySelector('#alpha'), mesh=document.querySelector('#mesh');
+function draw(){
+ const a=Number(slider.value);
+ document.querySelector('#order').value=a.toFixed(2);
+ function point(u,v,base=false){
+ const w=base?0:Math.pow(1+24*u,.1+.8*v-1);
+ return [56+350*u+120*v,307+58*u-87*v-215*w].map(x=>x.toFixed(2)).join(',');
+ }
+ let html='';
+ function line(fn,n,color,opacity,width=1){
+ html+='<path d="M'+Array.from({length:n+1},(_,i)=>fn(i/n)).join(' L')+'" stroke="'+color+'" opacity="'+opacity+'" stroke-width="'+width+'"/>';
+ }
+ for(let i=0;i<=10;i++){
+ line(t=>point(i/10,t,true),1,'#82b7ca',.2);
+ line(t=>point(t,i/10,true),1,'#82b7ca',.2);
+ }
+ for(let i=0;i<=42;i++){
+ line(t=>point(t,i/42),100,'#75f5cf',.36+i/110);
+ line(t=>point(Math.pow(i/42,1.6),t),42,'#5ed4f1',.44);
+ }
+ const v=(a-.1)/.8;
+ line(t=>point(t,v),120,'#ffbd80',1,3);
+ for(let u of [0,1]){const [x,y]=point(u,v).split(',');html+='<circle cx="'+x+'" cy="'+y+'" r="5" fill="#ffbd80"/>'}
+ mesh.innerHTML=html;
+}
+slider.addEventListener('input',draw);draw();
+if(location.protocol==='file:') document.querySelector('.launch').href='https://gifttola.github.io/gdp-demo/GDP-FFMRM-RFMRM-005.html';
+</script>
+</body></html>
